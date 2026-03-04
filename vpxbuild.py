@@ -262,14 +262,19 @@ def get_vpsid_from_info(table_dir):
         if f.lower().endswith(".info")
     )
     if not info_files:
+        print(f"[DEBUG] {os.path.basename(table_dir)}: no .info file found; VPSId not set")
         return ""
 
     info_path = os.path.join(table_dir, info_files[0])
     try:
         with open(info_path, "r", encoding="utf-8") as f:
             data = json.load(f)
-        return str(data.get("Info", {}).get("VPSId", "") or "")
+        vpsid = str(data.get("Info", {}).get("VPSId", "") or "")
+        if not vpsid:
+            print(f"[DEBUG] {os.path.basename(table_dir)}: VPSId not found in {info_path}")
+        return vpsid
     except Exception:
+        print(f"[DEBUG] {os.path.basename(table_dir)}: failed to parse {info_path}; VPSId not set")
         return ""
 
 
